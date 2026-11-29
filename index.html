@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>A Cura — Jogos Terapêuticos e Acolhedores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-cream: #FDFBF7;
+            --card-bg: #FFFFFF;
+            --primary-teal: #1E4E5F;
+            --primary-teal-hover: #163B48;
+            --sage-green: #2E6F40;
+            --sage-light: #E6F4EA;
+            --warm-gold: #D97706;
+            --warm-gold-light: #FEF3C7;
+            --text-main: #1A202C;
+            --text-muted: #4A5568;
+            --border-soft: #CBD5E1;
+            --font-scale: 1;
+        }
+
+        html {
+            font-size: calc(16px * var(--font-scale));
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-main);
+            font-family: 'Atkinson Hyperlegible', 'Nunito', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Nunito', 'Atkinson Hyperlegible', sans-serif;
+        }
+
+        /* Botões grandes e acessíveis */
+        .btn-accessible {
+            min-height: 62px;
+            border-radius: 18px;
+            font-weight: 700;
+            transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .btn-accessible:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-teal);
+            color: #FFFFFF;
+            border: 2px solid var(--primary-teal);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-teal-hover);
+        }
+
+        .btn-secondary {
+            background-color: #FFFFFF;
+            color: var(--primary-teal);
+            border: 2px solid var(--primary-teal);
+        }
+
+        .btn-secondary:hover {
+            background-color: #F0F7F9;
+        }
+
+        .btn-hint {
+            background-color: var(--warm-gold-light);
+            color: #92400E;
+            border: 2px solid #F59E0B;
+        }
+
+        .btn-hint:hover {
+            background-color: #FDE68A;
+        }
+
+        .btn-success {
+            background-color: var(--sage-green);
+            color: #FFFFFF;
+            border: 2px solid var(--sage-green);
+        }
+
+        /* Animações suaves sem estresse */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .animate-gentle-shake {
+            animation: gentleShake 0.35s ease-in-out;
+        }
+
+        @keyframes gentlePop {
+            0% { transform: scale(0.92); opacity: 0.7; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-gentle-pop {
+            animation: gentlePop 0.35s ease-out forwards;
+        }
+
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+        }
+
+        .hint-highlight {
+            animation: pulseGold 1.5s infinite;
+            background-color: #FEF3C7 !important;
+            border-color: #D97706 !important;
+            color: #92400E !important;
+        }
+
+        /* Caça-palavras células */
+        .ws-cell {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            border-radius: 14px;
+            background-color: #FFFFFF;
+            border: 2px solid #CBD5E1;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            touch-action: none;
+        }
+
+        .ws-cell.selected {
+            background-color: #DBEAFE;
+            border-color: #2563EB;
+            color: #1E3A8A;
+            transform: scale(1.05);
+        }
+
+        .ws-cell.found {
+            background-color: var(--sage-light);
+            border-color: var(--sage-green);
+            color: var(--sage-green);
+        }
+
+        /* Palavras Cruzadas células */
+        .cw-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .cw-cell.active-slot {
+            background-color: #FFFFFF;
+            border: 2.5px solid #94A3B8;
+            cursor: pointer;
+        }
+
+        .cw-cell.focused {
+            border-color: #D97706;
+            background-color: #FFFBEB;
+            box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.25);
+        }
+
+        .cw-cell.in-word {
+            background-color: #F0F9FF;
+            border-color: #0284C7;
+        }
+
+        .cw-cell.correct {
+            background-color: var(--sage-light);
+            border-color: var(--sage-green);
+            color: var(--sage-green);
+        }
+
+        /* Quebra-cabeça peças */
+        .puzzle-tile {
+            aspect-ratio: 1 / 1;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 4px solid #FFFFFF;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        .puzzle-tile.selected {
+            border-color: #F59E0B;
+            transform: scale(1.04);
+            box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.45);
+            z-index: 10;
+        }
+
+        .puzzle-tile.correct-pos {
+            border-color: var(--sage-green);
+        }
+
+        /* Canvas de comemoração */
+        #celebration-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Canvas para pétalas suaves na comemoração -->
+    <canvas id="celebration-canvas"></canvas>
+
+    <!-- Cabeçalho Fixo Acolhedor -->
+    <header class="bg-white border-b-2 border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Marca / Título -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-[#1E4E5F] text-white flex items-center justify-center text-2xl shadow-sm" aria-hidden="true">
+                    🌿
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1E4E5F] leading-none">A Cura</h1>
+                    <p class="text-sm sm:text-base text-slate-600 font-medium">Exercícios suaves para a mente</p>
+                </div>
+            </div>
+
+            <!-- Controles de Acessibilidade Sempre Visíveis -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <button id="btn-font-toggle" onclick="toggleFontSize()" class="btn-accessible btn-secondary px-4 py-2 text-base sm:text-lg" aria-label="Alternar tamanho da letra">
+                    <span>Aa</span>
+                    <span id="font-label">Letra Normal</span>
+                </button>
+
+                <button id="btn-sound-toggle" onclick="toggleSound()" class="btn-accessible btn-secondary px-4 py-2 text-base sm:text-lg" aria-label="Ativar ou desativar som e voz">
+                    <span id="sound-icon">🔊</span>
+                    <span id="sound-label">Som Ligado</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra de Navegação Secundária (Aparece dentro dos jogos) -->
+        <div id="game-nav-bar" class="hidden bg-[#F4F7F8] border-t border-slate-200">
+            <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="goHome()" class="btn-accessible btn-secondary px-5 py-2 text-lg font-bold">
+                    <span>🏠</span>
+                    <span>Voltar ao Início</span>
+                </button>
+
+                <div id="current-game-badge" class="text-lg sm:text-xl font-bold text-[#1E4E5F] px-3 py-1">
+                    Jogo Atual
+                </div>
+
+                <button id="btn-global-hint" onclick="triggerHint()" class="btn-accessible btn-hint px-5 py-2 text-lg font-bold">
+                    <span>💡</span>
+                    <span>Dica Amiga</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Faixa de Mensagem Gentil / Encorajamento -->
+    <div id="encouragement-banner" class="max-w-5xl mx-auto w-full px-4 pt-4">
+        <div class="bg-[#E6F4EA] border-2 border-[#2E6F40]/30 rounded-2xl px-5 py-3 flex items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl sm:text-3xl" id="banner-emoji">🌻</span>
+                <p id="banner-text" class="text-lg sm:text-xl font-bold text-[#1E4E5F]">
+                    Que alegria ter você aqui! Escolha uma atividade calma para começar.
+                </p>
+            </div>
+            <button onclick="speakCurrentBanner()" class="p-3 rounded-xl bg-white/80 hover:bg-white text-[#1E4E5F] border border-slate-300 shrink-0" title="Ouvir mensagem" aria-label="Ouvir mensagem em voz alta">
+                🗣️
+            </button>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 py-6">
+
+        <!-- TELA INICIAL: MENU COM 4 CARTÕES GRANDES -->
+        <section id="screen-home" class="space-y-6">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1A202C]">Qual atividade você gostaria de fazer agora?</h2>
+                <p class="text-lg sm:text-xl text-slate-600">Não há pressa nem tempo limite. Aproveite no seu próprio ritmo.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 pt-2">
+                <!-- Cartão 1: Caça-Palavras Calmo -->
+                <button onclick="startGame('wordsearch')" class="text-left bg-white hover:bg-[#F7FAFC] border-3 border-slate-200 hover:border-[#1E4E5F] rounded-3xl p-6 sm:p-7 shadow-md transition-all flex flex-col justify-between gap-4 group">
+                    <div class="flex items-start gap-4">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-sky-100 text-4xl sm:text-5xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            🔍
+                        </div>
+                        <div>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-[#1E4E5F]">Caça-Palavras Calmo</h3>
+                            <p class="text-lg text-slate-600 mt-1">Encontre palavras familiares escondidas no quadro com letras grandes.</p>
+                        </div>
+                    </div>
+                    <div class="w-full bg-[#1E4E5F] text-white text-center py-3.5 rounded-2xl text-xl font-bold">
+                        Jogar Caça-Palavras →
+                    </div>
+                </button>
+
+                <!-- Cartão 2: Palavras Cruzadas Simples -->
+                <button onclick="startGame('crossword')" class="text-left bg-white hover:bg-[#F7FAFC] border-3 border-slate-200 hover:border-[#1E4E5F] rounded-3xl p-6 sm:p-7 shadow-md transition-all flex flex-col justify-between gap-4 group">
+                    <div class="flex items-start gap-4">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-100 text-4xl sm:text-5xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            ✏️
+                        </div>
+                        <div>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-[#1E4E5F]">Palavras Cruzadas</h3>
+                            <p class="text-lg text-slate-600 mt-1">Complete palavras do dia a dia usando dicas carinhosas e imagens.</p>
+                        </div>
+                    </div>
+                    <div class="w-full bg-[#1E4E5F] text-white text-center py-3.5 rounded-2xl text-xl font-bold">
+                        Jogar Cruzadas →
+                    </div>
+                </button>
+
+                <!-- Cartão 3: Desabrochar das Letras (Forca Amigável) -->
+                <button onclick="startGame('flowerwords')" class="text-left bg-white hover:bg-[#F7FAFC] border-3 border-slate-200 hover:border-[#1E4E5F] rounded-3xl p-6 sm:p-7 shadow-md transition-all flex flex-col justify-between gap-4 group">
+                    <div class="flex items-start gap-4">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-emerald-100 text-4xl sm:text-5xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            🌸
+                        </div>
+                        <div>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-[#1E4E5F]">Jardim das Letras</h3>
+                            <p class="text-lg text-slate-600 mt-1">Descubra a palavra secreta e veja uma linda flor desabrochar a cada acerto.</p>
+                        </div>
+                    </div>
+                    <div class="w-full bg-[#1E4E5F] text-white text-center py-3.5 rounded-2xl text-xl font-bold">
+                        Jogar Jardim das Letras →
+                    </div>
+                </button>
+
+                <!-- Cartão 4: Quebra-Cabeça de Memórias -->
+                <button onclick="startGame('puzzle')" class="text-left bg-white hover:bg-[#F7FAFC] border-3 border-slate-200 hover:border-[#1E4E5F] rounded-3xl p-6 sm:p-7 shadow-md transition-all flex flex-col justify-between gap-4 group">
+                    <div class="flex items-start gap-4">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-orange-100 text-4xl sm:text-5xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            🖼️
+                        </div>
+                        <div>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-[#1E4E5F]">Quebra-Cabeça</h3>
+                            <p class="text-lg text-slate-600 mt-1">Monte paisagens tranquilas com peças grandes e fáceis de encaixar.</p>
+                        </div>
+                    </div>
+                    <div class="w-full bg-[#1E4E5F] text-white text-center py-3.5 rounded-2xl text-xl font-bold">
+                        Jogar Quebra-Cabeça →
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- JOGO 1: CAÇA-PALAVRAS CALMO -->
+        <section id="screen-wordsearch" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="text-sm font-bold uppercase tracking-wider text-[#2E6F40] bg-[#E6F4EA] px-3 py-1 rounded-full">Tema: <span id="ws-theme">Natureza</span></span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1E4E5F] mt-2">Encontre estas palavras:</h2>
+                    </div>
+                    <p class="text-base sm:text-lg text-slate-600 bg-slate-100 px-4 py-2 rounded-2xl">
+                        💡 Toque letra por letra na ordem ou arraste o dedo
+                    </p>
+                </div>
+
+                <!-- Lista de palavras alvo -->
+                <div id="ws-word-list" class="flex flex-wrap gap-3 mb-6"></div>
+
+                <!-- Grade do Caça-Palavras -->
+                <div class="flex justify-center">
+                    <div id="ws-grid" class="grid grid-cols-6 gap-2 sm:gap-3 w-full max-w-md select-none"></div>
+                </div>
+
+                <div class="mt-6 flex justify-center">
+                    <button onclick="clearWordSearchSelection()" class="btn-accessible btn-secondary px-6 py-2 text-lg">
+                        Limpar Seleção Atual
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- JOGO 2: PALAVRAS CRUZADAS SIMPLES -->
+        <section id="screen-crossword" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-slate-200 shadow-sm space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1E4E5F]">Palavras Cruzadas do Cotidiano</h2>
+                    <span id="cw-level-badge" class="text-base font-bold bg-[#E6F4EA] text-[#2E6F40] px-4 py-1.5 rounded-full">Fase 1</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Grade -->
+                    <div class="lg:col-span-6 flex flex-col items-center">
+                        <div id="cw-grid" class="grid gap-2 w-full max-w-sm"></div>
+                        <p class="text-base text-slate-600 mt-3 text-center">Toque em um quadradinho e escolha a letra abaixo.</p>
+                    </div>
+
+                    <!-- Dicas das palavras -->
+                    <div class="lg:col-span-6 space-y-3">
+                        <h3 class="text-xl font-extrabold text-[#1E4E5F]">Dicas Carinhosas:</h3>
+                        <div id="cw-clues" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- Teclado Virtual Grande e Amigável -->
+                <div class="pt-4 border-t-2 border-slate-100">
+                    <p class="text-center text-base font-bold text-slate-600 mb-3">Toque nas letras para preencher:</p>
+                    <div id="cw-keyboard" class="flex flex-wrap justify-center gap-2 sm:gap-2.5 max-w-2xl mx-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- JOGO 3: JARDIM DAS LETRAS (FORCA AMIGÁVEL SEM ENFORCAMENTO) -->
+        <section id="screen-flowerwords" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-slate-200 shadow-sm text-center space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="fw-category" class="text-lg font-bold bg-amber-100 text-amber-900 px-4 py-1.5 rounded-full">Tema: Frutas</span>
+                    <span id="fw-progress-text" class="text-lg font-bold text-[#2E6F40]">Vamos fazer a flor desabrochar!</span>
+                </div>
+
+                <!-- Ilustração Positiva da Flor Desabrochando -->
+                <div class="flex flex-col items-center justify-center">
+                    <div class="w-40 h-40 sm:w-48 sm:h-48 relative flex items-center justify-center">
+                        <svg id="flower-svg" viewBox="0 0 200 200" class="w-full h-full drop-shadow-sm">
+                            <!-- Caule e folhas sempre presentes e acolhedores -->
+                            <path d="M100 190 L100 105" stroke="#2E6F40" stroke-width="10" stroke-linecap="round"/>
+                            <path d="M100 155 Q65 135 60 155 Q75 170 100 155" fill="#4ADE80" stroke="#2E6F40" stroke-width="3"/>
+                            <path d="M100 140 Q135 120 140 140 Q125 155 100 140" fill="#4ADE80" stroke="#2E6F40" stroke-width="3"/>
+                            <!-- Grupo de Pétalas (serão reveladas conforme acertos) -->
+                            <g id="flower-petals"></g>
+                            <!-- Miolo sorridente da flor -->
+                            <circle cx="100" cy="95" r="26" fill="#FBBF24" stroke="#D97706" stroke-width="4"/>
+                            <circle cx="91" cy="90" r="3" fill="#78350F"/>
+                            <circle cx="109" cy="90" r="3" fill="#78350F"/>
+                            <path d="M90 101 Q100 110 110 101" stroke="#78350F" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <!-- Dica Visual e Textual -->
+                    <div class="bg-[#F0F9FF] border-2 border-sky-200 rounded-2xl px-6 py-4 max-w-xl mx-auto mt-2">
+                        <div id="fw-emoji" class="text-5xl mb-2">🍌</div>
+                        <p id="fw-clue" class="text-xl sm:text-2xl font-bold text-[#1E4E5F]">Fruta amarela, macia e muito doce</p>
+                    </div>
+                </div>
+
+                <!-- Espaços da Palavra -->
+                <div id="fw-word-slots" class="flex flex-wrap justify-center gap-2.5 sm:gap-3 my-4"></div>
+
+                <!-- Alfabeto Grande -->
+                <div id="fw-keyboard" class="flex flex-wrap justify-center gap-2 sm:gap-2.5 max-w-3xl mx-auto pt-2"></div>
+            </div>
+        </section>
+
+        <!-- JOGO 4: QUEBRA-CABEÇA DE MEMÓRIAS -->
+        <section id="screen-puzzle" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-slate-200 shadow-sm space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 id="pz-title" class="text-2xl sm:text-3xl font-extrabold text-[#1E4E5F]">Pôr do Sol na Fazenda</h2>
+                        <p class="text-lg text-slate-600">Toque em uma peça e depois toque onde quer colocá-la.</p>
+                    </div>
+
+                    <!-- Seletor de Tamanho de Peças (4 ou 9 peças grandes) -->
+                    <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl">
+                        <button id="pz-btn-2x2" onclick="setPuzzleSize(2)" class="px-4 py-2.5 rounded-xl font-bold text-lg bg-[#1E4E5F] text-white transition-all">
+                            4 Peças (Fácil)
+                        </button>
+                        <button id="pz-btn-3x3" onclick="setPuzzleSize(3)" class="px-4 py-2.5 rounded-xl font-bold text-lg text-slate-700 hover:bg-white transition-all">
+                            9 Peças (Médio)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <!-- Tabuleiro do Quebra-Cabeça -->
+                    <div class="md:col-span-8 flex justify-center">
+                        <div id="pz-board" class="grid gap-2.5 w-full max-w-md bg-slate-100 p-3 rounded-3xl border-2 border-slate-300"></div>
+                    </div>
+
+                    <!-- Imagem Guia Sempre Visível -->
+                    <div class="md:col-span-4 flex flex-col items-center bg-[#FDFBF7] p-4 rounded-3xl border-2 border-slate-200">
+                        <span class="text-lg font-extrabold text-[#1E4E5F] mb-2">Imagem Guia:</span>
+                        <div id="pz-preview" class="w-44 h-44 sm:w-52 sm:h-52 rounded-2xl overflow-hidden border-3 border-[#1E4E5F] shadow-sm"></div>
+                        <p class="text-base text-slate-600 text-center mt-3">Observe as cores e formas para montar com calma.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODAL GENTIL DE CONCLUSÃO DE FASE -->
+        <div id="victory-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-lg w-full p-7 sm:p-9 text-center border-4 border-[#2E6F40] shadow-2xl animate-gentle-pop space-y-5">
+                <div class="text-6xl sm:text-7xl">🌟</div>
+                <h2 id="victory-title" class="text-3xl sm:text-4xl font-extrabold text-[#2E6F40]">Parabéns! Você conseguiu!</h2>
+                <p id="victory-message" class="text-xl text-slate-700 leading-relaxed">
+                    Que trabalho maravilhoso! Sua mente está ativa e brilhando.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3 pt-3 justify-center">
+                    <button onclick="nextChallenge()" class="btn-accessible btn-success px-7 py-4 text-xl w-full sm:w-auto">
+                        <span>Jogar Próximo</span>
+                        <span>→</span>
+                    </button>
+                    <button onclick="closeVictoryAndHome()" class="btn-accessible btn-secondary px-6 py-4 text-xl w-full sm:w-auto">
+                        <span>Voltar ao Início</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Rodapé Discreto e Acolhedor -->
+    <footer class="text-center py-5 px-4 text-slate-500 text-base border-t border-slate-200/70 mt-auto">
+        <p><strong>A Cura</strong> — Criado com carinho para estimular a memória, a atenção e o bem-estar.</p>
+    </footer>
+
+    <script>
+        /* ==========================================================================
+           1. ESTADO GLOBAL E ACESSIBILIDADE (SOM, VOZ, FONTE)
+           ========================================================================== */
+        const state = {
+            currentScreen: 'home',
+            soundEnabled: true,
+            largeFont: false,
+            bannerText: 'Que alegria ter você aqui! Escolha uma atividade calma para começar.',
+            wsLevel: 0,
+            cwLevel: 0,
+            fwLevel: 0,
+            pzLevel: 0,
+            pzGridSize: 2 // 2x2 (4 peças) ou 3x3 (9 peças)
+        };
+
+        // Sintetizador de áudio suave (Web Audio API) - sem depender de arquivos externos
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playGentleTone(type = 'success') {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'tap') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.13);
+                } else if (type === 'success') {
+                    // Acorde suave de harpa/piano (Dó - Mi - Sol)
+                    const notes = [523.25, 659.25, 783.99];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'sine';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.09);
+                        g.gain.setValueAtTime(0.09, now + idx * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.45);
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.start(now + idx * 0.09);
+                        o.stop(now + idx * 0.09 + 0.46);
+                    });
+                } else if (type === 'victory') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.14);
+                        g.gain.setValueAtTime(0.11, now + idx * 0.14);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.7);
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.start(now + idx * 0.14);
+                        o.stop(now + idx * 0.14 + 0.72);
+                    });
+                } else if (type === 'soft_nudge') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(320, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.start(now);
+                    osc.stop(now + 0.19);
+                }
+            } catch (e) {
+                console.warn('Áudio opcional indisponível:', e);
+            }
+        }
+
+        // Narração calma em Português (Web Speech API)
+        function speakText(text) {
+            if (!state.soundEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 0.92; // Ritmo levemente mais pausado e claro
+                utterance.pitch = 1.02;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn('Síntese de voz não suportada:', e);
+            }
+        }
+
+        function setBanner(text, emoji = '🌻', shouldSpeak = false) {
+            state.bannerText = text;
+            document.getElementById('banner-text').textContent = text;
+            document.getElementById('banner-emoji').textContent = emoji;
+            if (shouldSpeak) speakText(text);
+        }
+
+        function speakCurrentBanner() {
+            initAudio();
+            speakText(state.bannerText);
+        }
+
+        function toggleFontSize() {
+            state.largeFont = !state.largeFont;
+            document.documentElement.style.setProperty('--font-scale', state.largeFont ? '1.18' : '1');
+            document.getElementById('font-label').textContent = state.largeFont ? 'Letra Grande' : 'Letra Normal';
+            playGentleTone('tap');
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = state.soundEnabled ? 'Som Ligado' : 'Sem Som';
+            if (state.soundEnabled) {
+                playGentleTone('tap');
+                speakText('Som e voz ativados.');
+            } else if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        /* ==========================================================================
+           2. NAVEGAÇÃO ENTRE TELAS
+           ========================================================================== */
+        function startGame(gameId) {
+            initAudio();
+            playGentleTone('tap');
+            state.currentScreen = gameId;
+
+            ['home', 'wordsearch', 'crossword', 'flowerwords', 'puzzle'].forEach(id => {
+                document.getElementById(`screen-${id}`).classList.add('hidden');
+            });
+
+            document.getElementById(`screen-${gameId}`).classList.remove('hidden');
+            document.getElementById('game-nav-bar').classList.remove('hidden');
+
+            const titles = {
+                wordsearch: '🔍 Caça-Palavras Calmo',
+                crossword: '✏️ Palavras Cruzadas',
+                flowerwords: '🌸 Jardim das Letras',
+                puzzle: '🖼️ Quebra-Cabeça'
+            };
+            document.getElementById('current-game-badge').textContent = titles[gameId];
+
+            if (gameId === 'wordsearch') initWordSearch();
+            if (gameId === 'crossword') initCrossword();
+            if (gameId === 'flowerwords') initFlowerWords();
+            if (gameId === 'puzzle') initPuzzle();
+        }
+
+        function goHome() {
+            playGentleTone('tap');
+            state.currentScreen = 'home';
+            ['wordsearch', 'crossword', 'flowerwords', 'puzzle'].forEach(id => {
+                document.getElementById(`screen-${id}`).classList.add('hidden');
+            });
+            document.getElementById('screen-home').classList.remove('hidden');
+            document.getElementById('game-nav-bar').classList.add('hidden');
+            document.getElementById('victory-modal').classList.add('hidden');
+            stopCelebration();
+            setBanner('Que alegria ter você aqui! Escolha uma atividade calma para começar.', '🌻', false);
+        }
+
+        function triggerHint() {
+            playGentleTone('tap');
+            if (state.currentScreen === 'wordsearch') hintWordSearch();
+            if (state.currentScreen === 'crossword') hintCrossword();
+            if (state.currentScreen === 'flowerwords') hintFlowerWords();
+            if (state.currentScreen === 'puzzle') hintPuzzle();
+        }
+
+        function showVictory(title, message) {
+            playGentleTone('victory');
+            startCelebration();
+            document.getElementById('victory-title').textContent = title;
+            document.getElementById('victory-message').textContent = message;
+            document.getElementById('victory-modal').classList.remove('hidden');
+            speakText(`${title}. ${message}`);
+        }
+
+        function closeVictoryAndHome() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            goHome();
+        }
+
+        function nextChallenge() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            stopCelebration();
+            playGentleTone('tap');
+
+            if (state.currentScreen === 'wordsearch') {
+                state.wsLevel = (state.wsLevel + 1) % wordSearchLevels.length;
+                initWordSearch();
+            } else if (state.currentScreen === 'crossword') {
+                state.cwLevel = (state.cwLevel + 1) % crosswordLevels.length;
+                initCrossword();
+            } else if (state.currentScreen === 'flowerwords') {
+                state.fwLevel = (state.fwLevel + 1) % flowerLevels.length;
+                initFlowerWords();
+            } else if (state.currentScreen === 'puzzle') {
+                state.pzLevel = (state.pzLevel + 1) % puzzleThemes.length;
+                initPuzzle();
+            }
+        }
+
+        /* ==========================================================================
+           3. JOGO 1: CAÇA-PALAVRAS CALMO (6x6, 3-4 PALAVRAS FAMILIARES)
+           ========================================================================== */
+        const wordSearchLevels = [
+            {
+                theme: 'Aconchego e Família',
+                words: ['CASA', 'AMOR', 'SOL', 'FLOR'],
+                grid: [
+                    ['C', 'A', 'S', 'A', 'M', 'P'],
+                    ['L', 'F', 'L', 'O', 'R', 'T'],
+                    ['B', 'A', 'M', 'O', 'R', 'V'],
+                    ['S', 'O', 'L', 'E', 'D', 'A'],
+                    ['N', 'U', 'V', 'E', 'M', 'O'],
+                    ['P', 'A', 'Z', 'R', 'I', 'O']
+                ]
+            },
+            {
+                theme: 'Natureza Tranquila',
+                words: ['MAR', 'LUA', 'RIO', 'CEU'],
+                grid: [
+                    ['M', 'A', 'R', 'T', 'L', 'P'],
+                    ['B', 'C', 'E', 'U', 'U', 'O'],
+                    ['D', 'R', 'I', 'O', 'A', 'N'],
+                    ['V', 'E', 'N', 'T', 'O', 'S'],
+                    ['F', 'O', 'L', 'H', 'A', 'E'],
+                    ['L', 'A', 'G', 'O', 'M', 'I']
+                ]
+            },
+            {
+                theme: 'Frutas Gostosas',
+                words: ['UVA', 'PERA', 'MACA', 'COCO'],
+                grid: [
+                    ['U', 'V', 'A', 'L', 'M', 'S'],
+                    ['P', 'E', 'R', 'A', 'A', 'O'],
+                    ['B', 'C', 'O', 'C', 'O', 'L'],
+                    ['M', 'A', 'C', 'A', 'D', 'E'],
+                    ['F', 'I', 'G', 'O', 'P', 'A'],
+                    ['C', 'A', 'J', 'U', 'R', 'I']
+                ]
+            },
+            {
+                theme: 'Bons Sentimentos',
+                words: ['PAZ', 'VIDA', 'RISO', 'BEM'],
+                grid: [
+                    ['P', 'A', 'Z', 'O', 'L', 'A'],
+                    ['V', 'I', 'D', 'A', 'S', 'E'],
+                    ['R', 'I', 'S', 'O', 'M', 'U'],
+                    ['B', 'E', 'M', 'C', 'A', 'R'],
+                    ['D', 'O', 'C', 'E', 'L', 'O'],
+                    ['A', 'R', 'T', 'E', 'P', 'I']
+                ]
+            }
+        ];
+
+        let wsState = {
+            foundWords: [],
+            selectedCells: [],
+            foundCellKeys: new Set(),
+            isDragging: false
+        };
+
+        function initWordSearch() {
+            const level = wordSearchLevels[state.wsLevel];
+            wsState = {
+                foundWords: [],
+                selectedCells: [],
+                foundCellKeys: new Set(),
+                isDragging: false
+            };
+
+            document.getElementById('ws-theme').textContent = level.theme;
+            setBanner(`Tema ${level.theme}: encontre as ${level.words.length} palavras abaixo.`, '🔍', true);
+
+            renderWordSearchList();
+            renderWordSearchGrid();
+        }
+
+        function renderWordSearchList() {
+            const level = wordSearchLevels[state.wsLevel];
+            const listEl = document.getElementById('ws-word-list');
+            listEl.innerHTML = '';
+
+            level.words.forEach(word => {
+                const isFound = wsState.foundWords.includes(word);
+                const badge = document.createElement('div');
+                badge.className = `px-5 py-2.5 rounded-2xl text-xl sm:text-2xl font-extrabold border-2 transition-all flex items-center gap-2 ${
+                    isFound
+                        ? 'bg-[#E6F4EA] border-[#2E6F40] text-[#2E6F40] line-through opacity-85'
+                        : 'bg-white border-[#1E4E5F] text-[#1E4E5F]'
+                }`;
+                badge.innerHTML = `${isFound ? '✅' : '🔎'} <span>${word}</span>`;
+                listEl.appendChild(badge);
+            });
+        }
+
+        function renderWordSearchGrid() {
+            const level = wordSearchLevels[state.wsLevel];
+            const gridEl = document.getElementById('ws-grid');
+            gridEl.innerHTML = '';
+
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 6; c++) {
+                    const key = `${r}-${c}`;
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.dataset.r = r;
+                    cell.dataset.c = c;
+                    cell.id = `ws-cell-${key}`;
+                    cell.textContent = level.grid[r][c];
+                    cell.className = 'ws-cell text-2xl sm:text-3xl';
+
+                    if (wsState.foundCellKeys.has(key)) {
+                        cell.classList.add('found');
+                    }
+                    if (wsState.selectedCells.some(item => item.r === r && item.c === c)) {
+                        cell.classList.add('selected');
+                    }
+
+                    // Suporte híbrido: toque/clique letra a letra OU arrastar
+                    cell.addEventListener('pointerdown', (e) => {
+                        e.preventDefault();
+                        wsState.isDragging = true;
+                        handleWsCellSelect(r, c, true);
+                    });
+
+                    cell.addEventListener('pointerenter', () => {
+                        if (wsState.isDragging) {
+                            handleWsCellSelect(r, c, false);
+                        }
+                    });
+
+                    gridEl.appendChild(cell);
+                }
+            }
+
+            window.addEventListener('pointerup', () => {
+                wsState.isDragging = false;
+            }, { once: true });
+        }
+
+        function handleWsCellSelect(r, c, isClick) {
+            const existingIndex = wsState.selectedCells.findIndex(item => item.r === r && item.c === c);
+
+            if (existingIndex !== -1) {
+                if (isClick && existingIndex === wsState.selectedCells.length - 1) {
+                    // Desmarca a última letra se clicar nela novamente
+                    wsState.selectedCells.pop();
+                    playGentleTone('tap');
+                    renderWordSearchGrid();
+                }
+                return;
+            }
+
+            // Verifica se a nova célula é adjacente à anterior (horizontal, vertical ou diagonal)
+            if (wsState.selectedCells.length > 0) {
+                const last = wsState.selectedCells[wsState.selectedCells.length - 1];
+                const dr = Math.abs(last.r - r);
+                const dc = Math.abs(last.c - c);
+                if (dr > 1 || dc > 1) {
+                    // Se clicou longe, reinicia a seleção nesta nova letra para não frustrar
+                    if (isClick) {
+                        wsState.selectedCells = [{ r, c }];
+                        playGentleTone('tap');
+                        renderWordSearchGrid();
+                    }
+                    return;
+                }
+            }
+
+            wsState.selectedCells.push({ r, c });
+            playGentleTone('tap');
+            renderWordSearchGrid();
+            checkWordSearchMatch();
+        }
+
+        function clearWordSearchSelection() {
+            wsState.selectedCells = [];
+            playGentleTone('tap');
+            renderWordSearchGrid();
+        }
+
+        function checkWordSearchMatch() {
+            const level = wordSearchLevels[state.wsLevel];
+            const currentStr = wsState.selectedCells
+                .map(pos => level.grid[pos.r][pos.c])
+                .join('');
+
+            const matchedWord = level.words.find(w => !wsState.foundWords.includes(w) && w === currentStr);
+
+            if (matchedWord) {
+                wsState.foundWords.push(matchedWord);
+                wsState.selectedCells.forEach(pos => {
+                    wsState.foundCellKeys.add(`${pos.r}-${pos.c}`);
+                });
+                wsState.selectedCells = [];
+
+                playGentleTone('success');
+                renderWordSearchList();
+                renderWordSearchGrid();
+
+                const encouragements = [
+                    `Muito bem! Você encontrou a palavra ${matchedWord}!`,
+                    `Excelente! ${matchedWord} encontrada com sucesso!`,
+                    `Que ótimo olhar! Você achou ${matchedWord}!`
+                ];
+                const msg = encouragements[wsState.foundWords.length % encouragements.length];
+                setBanner(msg, '🌟', true);
+
+                if (wsState.foundWords.length === level.words.length) {
+                    setTimeout(() => {
+                        showVictory(
+                            'Todas as palavras encontradas!',
+                            `Você completou o tema "${level.theme}" com muita tranquilidade e atenção.`
+                        );
+                    }, 500);
+                }
+            }
+        }
+
+        function hintWordSearch() {
+            const level = wordSearchLevels[state.wsLevel];
+            const remainingWord = level.words.find(w => !wsState.foundWords.includes(w));
+            if (!remainingWord) return;
+
+            // Procura a primeira letra da palavra restante na grade
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 6; c++) {
+                    if (level.grid[r][c] === remainingWord[0]) {
+                        // Verifica se a palavra começa aqui
+                        const dirs = [[0,1],[1,0],[1,1],[0,-1],[-1,0]];
+                        for (const [dr, dc] of dirs) {
+                            let match = true;
+                            for (let i = 0; i < remainingWord.length; i++) {
+                                const nr = r + dr * i;
+                                const nc = c + dc * i;
+                                if (nr < 0 || nr >= 6 || nc < 0 || nc >= 6 || level.grid[nr][nc] !== remainingWord[i]) {
+                                    match = false;
+                                    break;
+                                }
+                            }
+                            if (match) {
+                                const cellEl = document.getElementById(`ws-cell-${r}-${c}`);
+                                if (cellEl) {
+                                    cellEl.classList.add('hint-highlight');
+                                    setTimeout(() => cellEl.classList.remove('hint-highlight'), 3500);
+                                }
+                                setBanner(`Dica: A palavra "${remainingWord}" começa na letra ${remainingWord[0]} destacada em dourado.`, '💡', true);
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        /* ==========================================================================
+           4. JOGO 2: PALAVRAS CRUZADAS SIMPLES
+           ========================================================================== */
+        const crosswordLevels = [
+            {
+                title: 'Fase 1: Dia Ensolarado',
+                rows: 5,
+                cols: 5,
+                words: [
+                    { id: 1, word: 'SOL', row: 1, col: 0, dir: 'H', emoji: '☀️', clue: 'Brilha no céu e aquece o dia' },
+                    { id: 2, word: 'LUA', row: 1, col: 2, dir: 'V', emoji: '🌙', clue: 'Aparece à noite junto com as estrelas' },
+                    { id: 3, word: 'MAR', row: 3, col: 1, dir: 'H', emoji: '🌊', clue: 'Água salgada com ondas na praia' }
+                ]
+            },
+            {
+                title: 'Fase 2: Doces Lembranças',
+                rows: 5,
+                cols: 5,
+                words: [
+                    { id: 1, word: 'CAFE', row: 0, col: 1, dir: 'V', emoji: '☕', clue: 'Bebida quentinha da manhã' },
+                    { id: 2, word: 'PAO', row: 1, col: 0, dir: 'H', emoji: '🥖', clue: 'Sai quentinho da padaria' },
+                    { id: 3, word: 'FLOR', row: 2, col: 1, dir: 'H', emoji: '🌷', clue: 'Perfuma e enfeita o jardim' }
+                ]
+            },
+            {
+                title: 'Fase 3: Natureza e Lar',
+                rows: 5,
+                cols: 5,
+                words: [
+                    { id: 1, word: 'CASA', row: 1, col: 0, dir: 'H', emoji: '🏡', clue: 'Nosso lar doce lar' },
+                    { id: 2, word: 'AMOR', row: 1, col: 1, dir: 'V', emoji: '❤️', clue: 'Sentimento mais bonito do coração' },
+                    { id: 3, word: 'RIO', row: 4, col: 1, dir: 'H', emoji: '🏞️', clue: 'Água doce que corre entre as pedras' }
+                ]
+            }
+        ];
+
+        let cwState = {
+            userGrid: [],
+            solutionGrid: [],
+            selectedCell: null,
+            activeWordId: 1
+        };
+
+        function initCrossword() {
+            const level = crosswordLevels[state.cwLevel];
+            cwState.userGrid = Array.from({ length: level.rows }, () => Array(level.cols).fill(''));
+            cwState.solutionGrid = Array.from({ length: level.rows }, () => Array(level.cols).fill(null));
+            cwState.activeWordId = level.words[0].id;
+            cwState.selectedCell = { r: level.words[0].row, c: level.words[0].col };
+
+            level.words.forEach(w => {
+                for (let i = 0; i < w.word.length; i++) {
+                    const r = w.dir === 'H' ? w.row : w.row + i;
+                    const c = w.dir === 'H' ? w.col + i : w.col;
+                    cwState.solutionGrid[r][c] = w.word[i];
+                }
+            });
+
+            document.getElementById('cw-level-badge').textContent = level.title;
+            setBanner('Toque em um quadradinho ou em uma dica para preencher as palavras.', '✏️', true);
+
+            renderCrosswordGrid();
+            renderCrosswordClues();
+            renderCrosswordKeyboard();
+        }
+
+        function renderCrosswordGrid() {
+            const level = crosswordLevels[state.cwLevel];
+            const gridEl = document.getElementById('cw-grid');
+            gridEl.style.gridTemplateColumns = `repeat(${level.cols}, minmax(0, 1fr))`;
+            gridEl.innerHTML = '';
+
+            const activeWord = level.words.find(w => w.id === cwState.activeWordId);
+            const activeCells = new Set();
+            if (activeWord) {
+                for (let i = 0; i < activeWord.word.length; i++) {
+                    const r = activeWord.dir === 'H' ? activeWord.row : activeWord.row + i;
+                    const c = activeWord.dir === 'H' ? activeWord.col + i : activeWord.col;
+                    activeCells.add(`${r}-${c}`);
+                }
+            }
+
+            for (let r = 0; r < level.rows; r++) {
+                for (let c = 0; c < level.cols; c++) {
+                    const cell = document.createElement('div');
+                    const expected = cwState.solutionGrid[r][c];
+
+                    if (!expected) {
+                        cell.className = 'cw-cell bg-transparent';
+                        gridEl.appendChild(cell);
+                        continue;
+                    }
+
+                    const userVal = cwState.userGrid[r][c];
+                    const isCorrect = userVal === expected;
+                    const isFocused = cwState.selectedCell && cwState.selectedCell.r === r && cwState.selectedCell.c === c;
+                    const isInWord = activeCells.has(`${r}-${c}`);
+
+                    cell.className = 'cw-cell active-slot text-2xl sm:text-3xl';
+                    if (isInWord) cell.classList.add('in-word');
+                    if (isFocused) cell.classList.add('focused');
+                    if (isCorrect) cell.classList.add('correct');
+
+                    // Número da dica no canto superior esquerdo
+                    const startingWords = level.words.filter(w => w.row === r && w.col === c);
+                    if (startingWords.length > 0) {
+                        const numSpan = document.createElement('span');
+                        numSpan.className = 'absolute top-1 left-1.5 text-xs font-extrabold text-slate-500';
+                        numSpan.textContent = startingWords.map(w => w.id).join('/');
+                        cell.appendChild(numSpan);
+                    }
+
+                    const letterSpan = document.createElement('span');
+                    letterSpan.textContent = userVal;
+                    cell.appendChild(letterSpan);
+
+                    cell.onclick = () => {
+                        playGentleTone('tap');
+                        cwState.selectedCell = { r, c };
+                        // Atualiza palavra ativa se necessário
+                        const matchingWords = level.words.filter(w => {
+                            for (let i = 0; i < w.word.length; i++) {
+                                const wr = w.dir === 'H' ? w.row : w.row + i;
+                                const wc = w.dir === 'H' ? w.col + i : w.col;
+                                if (wr === r && wc === c) return true;
+                            }
+                            return false;
+                        });
+                        if (matchingWords.length > 0 && !matchingWords.some(w => w.id === cwState.activeWordId)) {
+                            cwState.activeWordId = matchingWords[0].id;
+                        }
+                        renderCrosswordGrid();
+                        renderCrosswordClues();
+                    };
+
+                    gridEl.appendChild(cell);
+                }
+            }
+        }
+
+        function renderCrosswordClues() {
+            const level = crosswordLevels[state.cwLevel];
+            const cluesEl = document.getElementById('cw-clues');
+            cluesEl.innerHTML = '';
+
+            level.words.forEach(w => {
+                const isComplete = checkWordComplete(w);
+                const isActive = w.id === cwState.activeWordId;
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${
+                    isComplete
+                        ? 'bg-[#E6F4EA] border-[#2E6F40] text-[#2E6F40]'
+                        : isActive
+                            ? 'bg-amber-50 border-amber-500 shadow-xs'
+                            : 'bg-slate-50 border-slate-200 hover:border-slate-400'
+                }`;
+
+                card.innerHTML = `
+                    <span class="text-3xl sm:text-4xl shrink-0">${isComplete ? '✅' : w.emoji}</span>
+                    <div>
+                        <div class="text-base font-extrabold uppercase tracking-wide opacity-75">
+                            ${w.id}. ${w.dir === 'H' ? 'Horizontal →' : 'Vertical ↓'} (${w.word.length} letras)
+                        </div>
+                        <div class="text-lg sm:text-xl font-bold leading-snug">${w.clue}</div>
+                    </div>
+                `;
+
+                card.onclick = () => {
+                    playGentleTone('tap');
+                    cwState.activeWordId = w.id;
+                    // Foca na primeira letra ainda vazia desta palavra
+                    let target = { r: w.row, c: w.col };
+                    for (let i = 0; i < w.word.length; i++) {
+                        const r = w.dir === 'H' ? w.row : w.row + i;
+                        const c = w.dir === 'H' ? w.col + i : w.col;
+                        if (cwState.userGrid[r][c] !== w.word[i]) {
+                            target = { r, c };
+                            break;
+                        }
+                    }
+                    cwState.selectedCell = target;
+                    speakText(w.clue);
+                    renderCrosswordGrid();
+                    renderCrosswordClues();
+                };
+
+                cluesEl.appendChild(card);
+            });
+        }
+
+        function checkWordComplete(w) {
+            for (let i = 0; i < w.word.length; i++) {
+                const r = w.dir === 'H' ? w.row : w.row + i;
+                const c = w.dir === 'H' ? w.col + i : w.col;
+                if (cwState.userGrid[r][c] !== w.word[i]) return false;
+            }
+            return true;
+        }
+
+        function renderCrosswordKeyboard() {
+            const level = crosswordLevels[state.cwLevel];
+            const kbEl = document.getElementById('cw-keyboard');
+            kbEl.innerHTML = '';
+
+            // Cria um conjunto amigável com as letras da fase + algumas extras para não sobrecarregar
+            const neededLetters = new Set();
+            level.words.forEach(w => w.word.split('').forEach(ch => neededLetters.add(ch)));
+            ['A', 'E', 'I', 'O', 'U', 'S', 'R', 'M', 'L', 'C', 'P', 'F'].forEach(ch => {
+                if (neededLetters.size < 14) neededLetters.add(ch);
+            });
+
+            const sortedLetters = Array.from(neededLetters).sort();
+
+            sortedLetters.forEach(letter => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = letter;
+                btn.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white hover:bg-[#1E4E5F] hover:text-white border-2 border-[#1E4E5F] text-[#1E4E5F] text-2xl sm:text-3xl font-extrabold shadow-xs transition-colors';
+                btn.onclick = () => inputCrosswordLetter(letter);
+                kbEl.appendChild(btn);
+            });
+        }
+
+        function inputCrosswordLetter(letter) {
+            if (!cwState.selectedCell) return;
+            const { r, c } = cwState.selectedCell;
+            const expected = cwState.solutionGrid[r][c];
+            if (!expected) return;
+
+            if (letter === expected) {
+                cwState.userGrid[r][c] = letter;
+                playGentleTone('success');
+
+                // Avança para o próximo quadradinho vazio na palavra ativa
+                const level = crosswordLevels[state.cwLevel];
+                const activeWord = level.words.find(w => w.id === cwState.activeWordId);
+                let moved = false;
+
+                if (activeWord) {
+                    for (let i = 0; i < activeWord.word.length; i++) {
+                        const nr = activeWord.dir === 'H' ? activeWord.row : activeWord.row + i;
+                        const nc = activeWord.dir === 'H' ? activeWord.col + i : activeWord.col;
+                        if (cwState.userGrid[nr][nc] !== cwState.solutionGrid[nr][nc]) {
+                            cwState.selectedCell = { r: nr, c: nc };
+                            moved = true;
+                            break;
+                        }
+                    }
+                }
+
+                // Se a palavra atual terminou, vai para a próxima palavra incompleta
+                if (!moved) {
+                    for (const w of level.words) {
+                        if (!checkWordComplete(w)) {
+                            cwState.activeWordId = w.id;
+                            for (let i = 0; i < w.word.length; i++) {
+                                const nr = w.dir === 'H' ? w.row : w.row + i;
+                                const nc = w.dir === 'H' ? w.col + i : w.col;
+                                if (cwState.userGrid[nr][nc] !== w.word[i]) {
+                                    cwState.selectedCell = { r: nr, c: nc };
+                                    break;
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+
+                renderCrosswordGrid();
+                renderCrosswordClues();
+
+                if (level.words.every(w => checkWordComplete(w))) {
+                    setTimeout(() => {
+                        showVictory(
+                            'Palavras Cruzadas Completas!',
+                            'Você acertou todas as palavras com calma e sabedoria!'
+                        );
+                    }, 450);
+                } else {
+                    setBanner('Letra certa! Continue assim!', '✨', false);
+                }
+            } else {
+                // Erro gentil: balança suavemente sem punir
+                playGentleTone('soft_nudge');
+                const gridEl = document.getElementById('cw-grid');
+                gridEl.classList.remove('animate-gentle-shake');
+                void gridEl.offsetWidth;
+                gridEl.classList.add('animate-gentle-shake');
+                setBanner(`A letra ${letter} não encaixa aqui. Tente outra com calma.`, '🌿', false);
+            }
+        }
+
+        function hintCrossword() {
+            const level = crosswordLevels[state.cwLevel];
+            for (let r = 0; r < level.rows; r++) {
+                for (let c = 0; c < level.cols; c++) {
+                    const expected = cwState.solutionGrid[r][c];
+                    if (expected && cwState.userGrid[r][c] !== expected) {
+                        cwState.selectedCell = { r, c };
+                        inputCrosswordLetter(expected);
+                        setBanner(`Dica: Preenchemos a letra "${expected}" para ajudar você!`, '💡', true);
+                        return;
+                    }
+                }
+            }
+        }
+
+        /* ==========================================================================
+           5. JOGO 3: JARDIM DAS LETRAS (FORCA POSITIVA SEM BONECO ENFORCADO)
+           ========================================================================== */
+        const flowerLevels = [
+            { category: 'Frutas', word: 'BANANA', emoji: '🍌', clue: 'Fruta amarela, macia e muito doce' },
+            { category: 'Natureza', word: 'GIRASSOL', emoji: '🌻', clue: 'Flor grande e amarela que acompanha o sol' },
+            { category: 'Carinho', word: 'FAMILIA', emoji: '👨‍👩‍👧‍👦', clue: 'Pessoas queridas que amamos e cuidamos' },
+            { category: 'Animais', word: 'PASSARO', emoji: '🐦', clue: 'Canta bonito nas árvores pela manhã' },
+            { category: 'Casa', word: 'JANELA', emoji: '🪟', clue: 'Por onde entra a brisa e a luz do dia' }
+        ];
+
+        let fwState = {
+            guessedLetters: new Set(),
+            disabledLetters: new Set()
+        };
+
+        function initFlowerWords() {
+            const level = flowerLevels[state.fwLevel];
+            fwState.guessedLetters = new Set();
+            fwState.disabledLetters = new Set();
+
+            document.getElementById('fw-category').textContent = `Tema: ${level.category}`;
+            document.getElementById('fw-emoji').textContent = level.emoji;
+            document.getElementById('fw-clue').textContent = level.clue;
+
+            setBanner(`Descubra a palavra do tema ${level.category} e veja a flor desabrochar!`, '🌸', true);
+            renderFlowerVisual();
+            renderFlowerSlots();
+            renderFlowerKeyboard();
+        }
+
+        function renderFlowerVisual() {
+            const level = flowerLevels[state.fwLevel];
+            const uniqueLetters = new Set(level.word.split(''));
+            const totalUnique = uniqueLetters.size;
+            const foundCount = Array.from(uniqueLetters).filter(l => fwState.guessedLetters.has(l)).length;
+
+            const petalsContainer = document.getElementById('flower-petals');
+            petalsContainer.innerHTML = '';
+
+            const totalPetals = 8;
+            const petalsToShow = Math.round((foundCount / totalUnique) * totalPetals);
+            const colors = ['#F472B6', '#FB7185', '#F97316', '#A855F7', '#EC4899', '#F43F5E', '#E879F9', '#FB923C'];
+
+            for (let i = 0; i < totalPetals; i++) {
+                const angle = i * (360 / totalPetals);
+                const isVisible = i < petalsToShow;
+                const petal = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+                petal.setAttribute('cx', '100');
+                petal.setAttribute('cy', '56');
+                petal.setAttribute('rx', '16');
+                petal.setAttribute('ry', '28');
+                petal.setAttribute('transform', `rotate(${angle} 100 95)`);
+
+                if (isVisible) {
+                    petal.setAttribute('fill', colors[i % colors.length]);
+                    petal.setAttribute('stroke', '#BE185D');
+                    petal.setAttribute('stroke-width', '2.5');
+                } else {
+                    petal.setAttribute('fill', '#F1F5F9');
+                    petal.setAttribute('stroke', '#CBD5E1');
+                    petal.setAttribute('stroke-width', '2');
+                    petal.setAttribute('stroke-dasharray', '4 4');
+                }
+                petalsContainer.appendChild(petal);
+            }
+
+            document.getElementById('fw-progress-text').textContent =
+                foundCount === 0
+                    ? 'Escolha uma letra para abrir a primeira pétala!'
+                    : `${petalsToShow} de ${totalPetals} pétalas abertas!`;
+        }
+
+        function renderFlowerSlots() {
+            const level = flowerLevels[state.fwLevel];
+            const slotsEl = document.getElementById('fw-word-slots');
+            slotsEl.innerHTML = '';
+
+            level.word.split('').forEach(char => {
+                const revealed = fwState.guessedLetters.has(char);
+                const box = document.createElement('div');
+                box.className = `w-14 h-16 sm:w-16 sm:h-20 rounded-2xl border-b-4 flex items-center justify-center text-3xl sm:text-4xl font-extrabold transition-all ${
+                    revealed
+                        ? 'bg-[#E6F4EA] border-[#2E6F40] text-[#2E6F40] animate-gentle-pop'
+                        : 'bg-slate-100 border-slate-400 text-transparent'
+                }`;
+                box.textContent = revealed ? char : '_';
+                slotsEl.appendChild(box);
+            });
+        }
+
+        function renderFlowerKeyboard() {
+            const kbEl = document.getElementById('fw-keyboard');
+            kbEl.innerHTML = '';
+            const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+            alphabet.forEach(letter => {
+                const isGuessed = fwState.guessedLetters.has(letter);
+                const isDisabled = fwState.disabledLetters.has(letter);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = letter;
+                btn.disabled = isGuessed || isDisabled;
+
+                if (isGuessed) {
+                    btn.className = 'w-13 h-14 sm:w-15 sm:h-16 rounded-2xl bg-[#2E6F40] text-white text-2xl font-extrabold opacity-90 cursor-default';
+                } else if (isDisabled) {
+                    btn.className = 'w-13 h-14 sm:w-15 sm:h-16 rounded-2xl bg-slate-100 text-slate-300 border border-slate-200 text-2xl font-bold cursor-default';
+                } else {
+                    btn.className = 'w-13 h-14 sm:w-15 sm:h-16 rounded-2xl bg-white hover:bg-[#1E4E5F] hover:text-white border-2 border-[#1E4E5F] text-[#1E4E5F] text-2xl font-extrabold shadow-xs transition-colors';
+                }
+
+                btn.onclick = () => guessFlowerLetter(letter);
+                kbEl.appendChild(btn);
+            });
+        }
+
+        function guessFlowerLetter(letter) {
+            const level = flowerLevels[state.fwLevel];
+            if (level.word.includes(letter)) {
+                fwState.guessedLetters.add(letter);
+                playGentleTone('success');
+                renderFlowerVisual();
+                renderFlowerSlots();
+                renderFlowerKeyboard();
+
+                const allFound = level.word.split('').every(ch => fwState.guessedLetters.has(ch));
+                if (allFound) {
+                    setTimeout(() => {
+                        showVictory(
+                            'A flor desabrochou por completo!',
+                            `A palavra era "${level.word}". Você mandou muito bem!`
+                        );
+                    }, 500);
+                } else {
+                    setBanner(`Ótimo! A letra ${letter} faz parte da palavra!`, '🌸', false);
+                }
+            } else {
+                fwState.disabledLetters.add(letter);
+                playGentleTone('soft_nudge');
+                renderFlowerKeyboard();
+                setBanner(`Não tem a letra ${letter}, mas tudo bem! Tente outra com calma.`, '🍃', false);
+            }
+        }
+
+        function hintFlowerWords() {
+            const level = flowerLevels[state.fwLevel];
+            const missing = level.word.split('').find(ch => !fwState.guessedLetters.has(ch));
+            if (missing) {
+                guessFlowerLetter(missing);
+                setBanner(`Dica: Revelamos a letra "${missing}" para você!`, '💡', true);
+            }
+        }
+
+        /* ==========================================================================
+           6. JOGO 4: QUEBRA-CABEÇA DE MEMÓRIAS (PEÇAS GRANDES 2x2 E 3x3)
+           ========================================================================== */
+        const puzzleThemes = [
+            {
+                title: 'Pôr do Sol na Fazenda',
+                renderArt: (ctx, w, h) => {
+                    // Céu dourado
+                    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+                    sky.addColorStop(0, '#F59E0B');
+                    sky.addColorStop(1, '#FDE68A');
+                    ctx.fillStyle = sky;
+                    ctx.fillRect(0, 0, w, h);
+
+                    // Sol grande acolhedor
+                    ctx.fillStyle = '#FFFBEB';
+                    ctx.beginPath();
+                    ctx.arc(w * 0.72, h * 0.32, w * 0.14, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Colinas verdes suaves
+                    ctx.fillStyle = '#4ADE80';
+                    ctx.beginPath();
+                    ctx.arc(w * 0.25, h * 0.85, w * 0.55, Math.PI, 0);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#16A34A';
+                    ctx.beginPath();
+                    ctx.arc(w * 0.75, h * 0.9, w * 0.6, Math.PI, 0);
+                    ctx.fill();
+
+                    // Casinha vermelha nostálgica
+                    ctx.fillStyle = '#DC2626';
+                    ctx.fillRect(w * 0.22, h * 0.48, w * 0.24, w * 0.2);
+                    // Telhado
+                    ctx.fillStyle = '#7F1D1D';
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.19, h * 0.48);
+                    ctx.lineTo(w * 0.34, h * 0.35);
+                    ctx.lineTo(w * 0.49, h * 0.48);
+                    ctx.closePath();
+                    ctx.fill();
+                    // Porta e janela
+                    ctx.fillStyle = '#FEF3C7';
+                    ctx.fillRect(w * 0.31, h * 0.57, w * 0.06, w * 0.11);
+                    ctx.fillRect(w * 0.25, h * 0.52, w * 0.05, w * 0.05);
+                }
+            },
+            {
+                title: 'Praia Tranquila',
+                renderArt: (ctx, w, h) => {
+                    // Céu azul claro
+                    ctx.fillStyle = '#BAE6FD';
+                    ctx.fillRect(0, 0, w, h * 0.55);
+
+                    // Mar calmo
+                    ctx.fillStyle = '#0284C7';
+                    ctx.fillRect(0, h * 0.5, w, h * 0.25);
+
+                    // Areia dourada
+                    ctx.fillStyle = '#FDE047';
+                    ctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+                    // Sol
+                    ctx.fillStyle = '#FACC15';
+                    ctx.beginPath();
+                    ctx.arc(w * 0.22, h * 0.22, w * 0.11, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Barquinho a vela
+                    ctx.fillStyle = '#92400E';
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.55, h * 0.53);
+                    ctx.lineTo(w * 0.78, h * 0.53);
+                    ctx.lineTo(w * 0.73, h * 0.60);
+                    ctx.lineTo(w * 0.60, h * 0.60);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.66, h * 0.30);
+                    ctx.lineTo(w * 0.66, h * 0.52);
+                    ctx.lineTo(w * 0.79, h * 0.52);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            },
+            {
+                title: 'Jardim Florido',
+                renderArt: (ctx, w, h) => {
+                    // Fundo céu suave
+                    ctx.fillStyle = '#E0F2FE';
+                    ctx.fillRect(0, 0, w, h);
+
+                    // Gramado
+                    ctx.fillStyle = '#86EFAC';
+                    ctx.fillRect(0, h * 0.62, w, h * 0.38);
+
+                    // Três flores grandes e coloridas
+                    const flowers = [
+                        { x: 0.25, y: 0.52, color: '#F43F5E' },
+                        { x: 0.52, y: 0.42, color: '#A855F7' },
+                        { x: 0.78, y: 0.55, color: '#F97316' }
+                    ];
+
+                    flowers.forEach(f => {
+                        // Caule
+                        ctx.strokeStyle = '#15803D';
+                        ctx.lineWidth = w * 0.025;
+                        ctx.beginPath();
+                        ctx.moveTo(w * f.x, h * f.y);
+                        ctx.lineTo(w * f.x, h * 0.85);
+                        ctx.stroke();
+
+                        // Pétalas
+                        ctx.fillStyle = f.color;
+                        for (let a = 0; a < 6; a++) {
+                            const rad = (a * Math.PI) / 3;
+                            ctx.beginPath();
+                            ctx.arc(
+                                w * f.x + Math.cos(rad) * w * 0.065,
+                                h * f.y + Math.sin(rad) * w * 0.065,
+                                w * 0.048,
+                                0,
+                                Math.PI * 2
+                            );
+                            ctx.fill();
+                        }
+
+                        // Miolo
+                        ctx.fillStyle = '#FACC15';
+                        ctx.beginPath();
+                        ctx.arc(w * f.x, h * f.y, w * 0.042, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
+            }
+        ];
+
+        let pzState = {
+            tiles: [], // Array com o índice original de cada posição
+            selectedIdx: null,
+            tileImages: []
+        };
+
+        function setPuzzleSize(size) {
+            state.pzGridSize = size;
+            playGentleTone('tap');
+
+            const btn2 = document.getElementById('pz-btn-2x2');
+            const btn3 = document.getElementById('pz-btn-3x3');
+
+            if (size === 2) {
+                btn2.className = 'px-4 py-2.5 rounded-xl font-bold text-lg bg-[#1E4E5F] text-white transition-all';
+                btn3.className = 'px-4 py-2.5 rounded-xl font-bold text-lg text-slate-700 hover:bg-white transition-all';
+            } else {
+                btn3.className = 'px-4 py-2.5 rounded-xl font-bold text-lg bg-[#1E4E5F] text-white transition-all';
+                btn2.className = 'px-4 py-2.5 rounded-xl font-bold text-lg text-slate-700 hover:bg-white transition-all';
+            }
+
+            initPuzzle();
+        }
+
+        function initPuzzle() {
+            const theme = puzzleThemes[state.pzLevel];
+            const size = state.pzGridSize;
+            const total = size * size;
+
+            document.getElementById('pz-title').textContent = theme.title;
+            setBanner(`Monte a paisagem "${theme.title}". Toque em duas peças para trocá-las de lugar.`, '🖼️', true);
+
+            // Gera a imagem completa em um canvas offscreen de alta resolução
+            const masterCanvas = document.createElement('canvas');
+            masterCanvas.width = 600;
+            masterCanvas.height = 600;
+            const ctx = masterCanvas.getContext('2d');
+            theme.renderArt(ctx, 600, 600);
+
+            // Atualiza a pré-visualização guia
+            const previewEl = document.getElementById('pz-preview');
+            previewEl.innerHTML = '';
+            const previewImg = document.createElement('img');
+            previewImg.src = masterCanvas.toDataURL();
+            previewImg.alt = theme.title;
+            previewImg.className = 'w-full h-full object-cover';
+            previewEl.appendChild(previewImg);
+
+            // Fatia em peças individuais
+            pzState.tileImages = [];
+            const pieceSize = 600 / size;
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const tileCanvas = document.createElement('canvas');
+                    tileCanvas.width = pieceSize;
+                    tileCanvas.height = pieceSize;
+                    const tCtx = tileCanvas.getContext('2d');
+                    tCtx.drawImage(
+                        masterCanvas,
+                        c * pieceSize, r * pieceSize, pieceSize, pieceSize,
+                        0, 0, pieceSize, pieceSize
+                    );
+                    pzState.tileImages.push(tileCanvas.toDataURL());
+                }
+            }
+
+            // Embaralha garantindo que não comece já resolvido
+            pzState.tiles = Array.from({ length: total }, (_, i) => i);
+            do {
+                for (let i = total - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pzState.tiles[i], pzState.tiles[j]] = [pzState.tiles[j], pzState.tiles[i]];
+                }
+            } while (pzState.tiles.every((val, idx) => val === idx));
+
+            pzState.selectedIdx = null;
+            renderPuzzleBoard();
+        }
+
+        function renderPuzzleBoard() {
+            const size = state.pzGridSize;
+            const boardEl = document.getElementById('pz-board');
+            boardEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+            boardEl.innerHTML = '';
+
+            pzState.tiles.forEach((originalIdx, currentPos) => {
+                const tileBtn = document.createElement('button');
+                tileBtn.type = 'button';
+                tileBtn.className = 'puzzle-tile';
+
+                if (pzState.selectedIdx === currentPos) {
+                    tileBtn.classList.add('selected');
+                }
+                if (originalIdx === currentPos) {
+                    tileBtn.classList.add('correct-pos');
+                }
+
+                const img = document.createElement('img');
+                img.src = pzState.tileImages[originalIdx];
+                img.alt = `Peça ${originalIdx + 1}`;
+                img.className = 'w-full h-full object-cover pointer-events-none';
+                tileBtn.appendChild(img);
+
+                // Pequeno indicador discreto de posição certa
+                if (originalIdx === currentPos) {
+                    const check = document.createElement('span');
+                    check.className = 'absolute bottom-1.5 right-1.5 bg-[#2E6F40] text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-xs';
+                    check.textContent = '✓';
+                    tileBtn.appendChild(check);
+                }
+
+                tileBtn.onclick = () => handlePuzzleTileClick(currentPos);
+                boardEl.appendChild(tileBtn);
+            });
+        }
+
+        function handlePuzzleTileClick(pos) {
+            if (pzState.selectedIdx === null) {
+                pzState.selectedIdx = pos;
+                playGentleTone('tap');
+                renderPuzzleBoard();
+                setBanner('Peça selecionada! Agora toque na outra peça onde deseja colocá-la.', '👆', false);
+                return;
+            }
+
+            if (pzState.selectedIdx === pos) {
+                pzState.selectedIdx = null;
+                playGentleTone('tap');
+                renderPuzzleBoard();
+                return;
+            }
+
+            // Troca as duas peças de lugar
+            const firstPos = pzState.selectedIdx;
+            [pzState.tiles[firstPos], pzState.tiles[pos]] = [pzState.tiles[pos], pzState.tiles[firstPos]];
+            pzState.selectedIdx = null;
+
+            playGentleTone('success');
+            renderPuzzleBoard();
+
+            if (pzState.tiles.every((val, idx) => val === idx)) {
+                setTimeout(() => {
+                    showVictory(
+                        'Imagem Completa!',
+                        `Você montou "${puzzleThemes[state.pzLevel].title}" com perfeição!`
+                    );
+                }, 400);
+            } else {
+                setBanner('Peças trocadas! Observe a imagem guia ao lado para continuar.', '🧩', false);
+            }
+        }
+
+        function hintPuzzle() {
+            // Encontra a primeira peça fora do lugar e a coloca na posição correta
+            const wrongPos = pzState.tiles.findIndex((val, idx) => val !== idx);
+            if (wrongPos === -1) return;
+
+            const correctTileLocation = pzState.tiles.indexOf(wrongPos);
+            [pzState.tiles[wrongPos], pzState.tiles[correctTileLocation]] = [pzState.tiles[correctTileLocation], pzState.tiles[wrongPos]];
+            pzState.selectedIdx = null;
+
+            playGentleTone('success');
+            renderPuzzleBoard();
+            setBanner('Dica: Colocamos uma peça no lugar certo para ajudar você!', '💡', true);
+
+            if (pzState.tiles.every((val, idx) => val === idx)) {
+                setTimeout(() => {
+                    showVictory(
+                        'Imagem Completa!',
+                        `Você montou "${puzzleThemes[state.pzLevel].title}" com perfeição!`
+                    );
+                }, 400);
+            }
+        }
+
+        /* ==========================================================================
+           7. ANIMAÇÃO CALMA DE COMEMORAÇÃO (PÉTALAS SUAVES NO CANVAS)
+           ========================================================================== */
+        let celebrationAnimId = null;
+        let petals = [];
+
+        function startCelebration() {
+            const canvas = document.getElementById('celebration-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const palette = ['#F472B6', '#FBBF24', '#34D399', '#60A5FA', '#A78BFA'];
+            petals = Array.from({ length: 45 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                size: 8 + Math.random() * 10,
+                speedY: 1.2 + Math.random() * 1.8, // Queda bem lenta e suave
+                speedX: (Math.random() - 0.5) * 1.2,
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - 0.5) * 0.04,
+                color: palette[Math.floor(Math.random() * palette.length)]
+            }));
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                petals.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX + Math.sin(p.angle) * 0.5;
+                    p.angle += p.spin;
+
+                    if (p.y > canvas.height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size, p.size * 0.6, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                celebrationAnimId = requestAnimationFrame(animate);
+            }
+
+            if (celebrationAnimId) cancelAnimationFrame(celebrationAnimId);
+            animate();
+        }
+
+        function stopCelebration() {
+            if (celebrationAnimId) {
+                cancelAnimationFrame(celebrationAnimId);
+                celebrationAnimId = null;
+            }
+            const canvas = document.getElementById('celebration-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('celebration-canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Suporte ao teclado físico nas Palavras Cruzadas e Jardim das Letras
+        window.addEventListener('keydown', (e) => {
+            const letter = e.key.toUpperCase();
+            if (/^[A-Z]$/.test(letter)) {
+                if (state.currentScreen === 'crossword') {
+                    inputCrosswordLetter(letter);
+                } else if (state.currentScreen === 'flowerwords') {
+                    guessFlowerLetter(letter);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
